@@ -1,181 +1,105 @@
-# AGROGUARD AI
+<div align="center">
+  <h1>AgroGuard AI</h1>
+  <p><strong>A field-aware workspace for exploring soil, water, and farming data.</strong></p>
+  <p>Review packaged observations or your own files, check data quality, and keep analysis in context.</p>
+  <img src="assets/dashboard-overview.png" alt="AgroGuard home dashboard with an assistant prompt, soil and water indicators, suggested questions, and quick actions." width="960">
+</div>
 
-A Python + Streamlit decision-support project for exploring India-focused agriculture and water data:
-- State-level Soil Health Card nutrient records
-- Official Soil Health Cards issuance records
-- CPCB surface-water observations
-- State/UT inland fish-production records
+<p align="center">
+  <em>A local decision-support prototype built with Python and Streamlit.</em>
+</p>
 
-## Modular architecture
+> Dashboard indicators are calculated from the included datasets. They are screening summaries, not validated farm measurements or diagnoses.
 
-- `app.py` — Streamlit entry point, shared UI shell, navigation and route selection.
-- `agroguard/database.py` — SQLite uploads, cleaned records, analysis runs and recommendation history.
-- `agroguard/data_io.py` — CSV/Excel upload and basic dataset validation.
-- `agroguard/data_catalog.py` — manifest validation and safe resolution of registered packaged CSV files.
-- `agroguard/assistant.py` — local, transparent question routing and source-grounded summaries; no external LLM/API.
-- `agroguard/preprocessing.py` — duplicate removal and missing-value preprocessing.
-- `agroguard/models.py` — regression, classification and K-Means model training with held-out evaluation.
-- `agroguard/recommendations.py` — transparent rule-based screening recommendations.
-- `agroguard/reports.py` — CSV and HTML report generation.
-- `agroguard/pages.py` — reusable Streamlit feature pages.
-- `agroguard/ml/yield_prediction.py` — yield comparison, full regression metrics and persisted best model.
-- `agroguard/ml/soil_risk.py` — configurable soil pH-derived risk classification.
-- `agroguard/ml/pond_risk.py` — pond pH and dissolved-oxygen risk classification.
-- `agroguard/ml/clustering.py` — farm/pond K-Means clustering and silhouette evaluation.
-- `agroguard/ml/feature_importance.py` — tree feature importance and coefficient magnitude analysis.
-- `agroguard/model_store.py` — joblib model persistence and loading.
-- `recommendation_engine/` — existing reference-rule evaluator and source-backed rules.
-- `data_quality.py` and `what_if.py` — lightweight data-quality and scenario helpers.
+## On this page
 
-## Dataset integration
+[What it does](#what-it-does) · [How it works](#how-it-works) · [Project structure](#project-structure) · [Get started](#get-started) · [Verify](#verify) · [Data and limitations](#data-and-limitations)
 
-`agroguard/data_io.py` supports CSV and Excel ingestion, including multiple uploaded
-files, data-type summaries, missing-value analysis, duplicate detection and
-outlier screening. `agroguard/data_dictionary.py` defines the requested field
-schema, units and purpose.
+## What it does
 
-The repository manifest identifies accessible observed datasets. It does not
-download web pages or infer that a webpage contains a dataset. Some requested
-fields are unavailable in the supplied files, including complete fertilizer,
-rainfall, fish-density, water-chestnut-yield and linked farm/pond records.
-The Dataset Explorer shows source metadata but keeps dataset values, rows and
-charts hidden. The AI Assistant can answer source-grounded questions and only
-returns raw rows after an explicit records request, subject to the configured
-display limit. Sources are not joined without verified linkage keys; the
-demonstration template stays separately labelled.
+AgroGuard AI helps people explore agriculture and water records in one place. Start on Home with a question or move to **Assistant** for a source-aware conversation, **Insights** to review dataset summaries or check a measurement, **Briefings** to save an HTML summary, or **Library** to revisit earlier guidance.
 
-The **AI Assistant** page answers questions using the dashboard overview,
-selected local dataset, or catalog. It reports source-scoped summaries and
-data-quality checks; raw rows are shown only after an explicit records request,
-and the preview is capped.
-This built-in assistant is not a general generative model and does not claim
-validated predictions.
+You can use the packaged sources or upload CSV and Excel files. Uploads are checked for supported format, size, columns, and data types. The app can report missing values, duplicates, and outliers; cleaning is an explicit step. Raw dataset rows are only shown in response to a records request and are capped in the preview.
 
-`datasets/demonstration/agroguard_demonstration_template.csv` is explicitly for
-software testing. It must remain separate from observed/research datasets.
+## How it works
 
-## Important data note
+```mermaid
+flowchart LR
+    A["Choose a packaged source"] --> C["Review a source-aware summary"]
+    B["Upload CSV or Excel"] --> D["Validate and inspect data quality"]
+    D --> E["Clean when needed"]
+    E --> F["Store uploaded records locally"]
+    C --> G["Ask questions or explore insights"]
+    F --> G
+    G --> H["Save guidance or export a report"]
+```
 
-The included processed datasets come from the supplied Soil Health Card record,
-data.gov.in and the Central Pollution Control Board through the National Water
-Data Portal. Use source metadata and sampling context when interpreting records.
-No prediction model is enabled unless a valid supervised target is added and
-independently validated.
+Packaged datasets are registered in [`datasets/dataset_manifest.csv`](datasets/dataset_manifest.csv). Uploads, saved settings, and analysis history use a local SQLite database. For general agriculture questions, the assistant can also look up public sources through Wikipedia and DuckDuckGo; those lookups require an internet connection.
 
-## 1. Install Python
+## Project structure
 
-Use Python 3.10 or newer. Open a terminal in this project folder.
+| Path | Responsibility |
+| --- | --- |
+| [`app.py`](app.py) | Streamlit entry point, page setup, navigation, and routing. |
+| [`agroguard/product_ui.py`](agroguard/product_ui.py) | Home, Assistant, Insights, Briefings, Library, Account, and Help screens. |
+| [`agroguard/data_io.py`](agroguard/data_io.py) and [`agroguard/data_catalog.py`](agroguard/data_catalog.py) | Upload validation and safe access to registered packaged CSV files. |
+| [`agroguard/database.py`](agroguard/database.py) | SQLite storage for uploads, settings, analyses, recommendations, and reports. |
+| [`agroguard/dashboard.py`](agroguard/dashboard.py) | Dashboard summaries derived from the packaged data. |
+| [`agroguard/ml/`](agroguard/ml/) and [`agroguard/models.py`](agroguard/models.py) | Optional model and analysis utilities. |
+| [`agroguard/recommendations.py`](agroguard/recommendations.py) and [`recommendation_engine/`](recommendation_engine/) | Rule-based screening and reference rules. |
+| [`agroguard/reports.py`](agroguard/reports.py) | CSV and HTML report generation. |
+| [`datasets/`](datasets/) | Dataset manifest, processed source files, and a separate demonstration template. |
+| [`docs/`](docs/) | Architecture, database, and dataset notes. |
+| [`tests/`](tests/) | Python `unittest` test suite. |
 
-## 2. Create and activate a virtual environment (recommended)
+<details>
+<summary>Technology</summary>
 
-Windows PowerShell:
+- Python 3.10 or newer
+- Streamlit for the application interface
+- Pandas and NumPy for data handling
+- scikit-learn for model and clustering utilities
+- SQLite for local persistence
+- Plotly for visualizations
+
+The interface and application services run together in the Streamlit app; there is no separate frontend build step.
+
+</details>
+
+## Get started
+
+From the repository root, create a virtual environment and install the dependencies:
+
 ```powershell
 python -m venv .venv
-.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-Windows Command Prompt:
-```bat
-python -m venv .venv
-.venv\Scripts\activate.bat
-```
+Start the app:
 
-## 3. Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-## 4. Start the website
-
-```bash
+```powershell
 streamlit run app.py
 ```
 
-Streamlit will print a local address, usually `http://localhost:8501`.
+Open the local address printed by Streamlit (usually `http://localhost:8501`).
 
-## 5. Run tests
+## Verify
 
-```bash
+Run the test suite with:
+
+```powershell
 python -m unittest discover -s tests -v
 ```
 
-## 6. Add your own datasets
+The repository does not define a separate production build or deployment command.
 
-Place CSV files in the matching folder:
-- `datasets/processed/soil/`
-- `datasets/processed/pond/`
-- `datasets/processed/farming/`
+## Data and limitations
 
-Update `datasets/dataset_manifest.csv` with the relative path, domain, data type
-(`observed` or `unverified`), source, notes, geographic scope, time coverage,
-and any header rows to skip. Registered CSV paths must remain under
-`datasets/processed/`.
+The manifest describes packaged sources including Soil Health Card nutrient and issuance records, 2024–25 soil observations, Central Pollution Control Board surface-water samples from Bihar, and state/UT inland fish-production totals. These sources differ in geography, dates, and sampling context; they are not linked farm-to-pond records and should not be joined as if they were.
 
-Keep soil and pond measurements in separate datasets. Record units and sampling
-details in your project documentation.
+[`datasets/demonstration/agroguard_demonstration_template.csv`](datasets/demonstration/agroguard_demonstration_template.csv) is synthetic test data and must remain distinct from observed sources. Some fields—such as complete rainfall, fertilizer, fish density, water-chestnut yield, and linked farm/pond records—are not available in the packaged data.
 
-## Current features
- 
-- Professional overview with data-backed KPI cards
-- Focused sidebar navigation for Home, AI Assistant, Dashboard Analytics, My Reports, Dataset Explorer, AI Predictions, Data Visualization, Recent Activity, Saved Results, Settings, User Profile, and Help & Support
-- Minimal Home dashboard inspired by the supplied visual reference, with a working assistant search and quick actions to the user-facing sections
-- Research-focused Project Impact page describing users, workflow, potential benefits, sources and limitations
-- Collapsible sidebar, top navigation, notification/profile controls and a light theme
-- Soil, pond, nutrient, fish, pesticide and what-if pages
-- CSV and Excel upload with multiple-file support
-- Integrated source catalog for packaged data, saved uploads, and a separately labelled test template
-- Local AI Assistant page for source-aware questions, summaries, and on-request row inspection
-- Column detection, data typing, missing values, duplicates and outlier screening
-- Cleaning and SQLite persistence
-- Yield regression and model comparison
-- Soil/pond risk classifiers with cross-validation
-- K-Means clustering and feature-importance analysis
-- Configurable rule-based recommendations
-- Sanitized CSV exports and HTML/CSV reports
+Risk thresholds are screening assumptions, not universal regulatory or agronomic limits. Model utilities and What-If comparisons do not constitute scientific or field validation. SQLite and the local profile are intended for this prototype; the app does not provide sign-in or cloud account management.
 
-Generated HTML reports, analysis results, settings, and local profile preferences
-are stored in SQLite. User profile details are local workspace information only;
-this prototype does not provide sign-in or cloud account management.
-
-The project is a decision-support prototype, not a validated diagnostic system.
-Its potential benefits have not been measured in a field deployment. Packaged
-soil, water and fish datasets have different geographic scales and are not
-automatically linked to individual farms or ponds; the dashboard keeps these
-limitations visible and does not infer causation.
-
-## Database documentation
-
-SQLite is stored at `data/agroguard.db`. Its domain tables cover uploads,
-uploaded records, farms, ponds, soil records, water-quality records, fertilizer
-usage, fish farming, water-chestnut farming, analysis runs, prediction history
-and recommendations. Inserts use parameterized SQL.
-
-## Dataset documentation
-
-The manifest at `datasets/dataset_manifest.csv` identifies accessible source
-datasets and whether they are observed or unverified. The data dictionary at
-the Data Upload page lists supported fields, units and purposes. Uploaded data
-is separated from packaged observed and demonstration sources through source
-classification metadata.
-
-## Current limitations
- 
-- No model should be treated as scientifically validated until independently
-  collected and field-validated.
-- The supplied sources do not provide a complete linked farm/pond yield target.
-- Rainfall, fertilizer, fish density, water-chestnut yield and some pond fields
-  may be unavailable and are shown as missing rather than estimated.
-- Reference thresholds are configurable screening assumptions and are not
-  universal crop-, location-, species- or regulation-specific limits.
-- What-If analysis remains arithmetic and does not predict biological outcomes.
-
-## Suggested next development steps
-
-1. Add more Indian datasets with documented collection and laboratory methods.
-2. Record column definitions, units, source, date, location and sampling method.
-3. Perform exploratory analysis and data cleaning.
-4. Add clustering only after reviewing feature suitability and data quality.
-5. Add supervised learning only when genuine, correctly linked target labels exist.
-6. Validate and document every recommendation rule.
-7. Test the app with missing, malformed and out-of-range data.
+For details, see the [architecture](docs/ARCHITECTURE.md), [dataset notes](docs/DATASETS.md), and [database notes](docs/DATABASE.md).
