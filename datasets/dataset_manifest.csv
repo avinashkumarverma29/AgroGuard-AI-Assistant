@@ -1,0 +1,6 @@
+relative_path,domain,data_type,source,geographic_scope,time_coverage,header_rows_to_skip,notes
+datasets/processed/nutrients/Nutrient (1).csv,nutrients,observed,Soil Health Card RKVY 2026-27,State-level,Cycle 2026-27,1,Scheme nutrient-category totals; not individual farm measurements
+datasets/processed/soil/india_soil_health_cards_issued.csv,soil,observed,data.gov.in,State/UT,2014-15 to 2024-25,0,Aggregate count of cards issued; not soil test results
+datasets/processed/soil/india_soil_nutrient_analysis.csv,soil,observed,India Data Portal / Ministry of Agriculture and Farmers Welfare,State/district/block/village,2024-25,0,Location-level soil condition and nutrient observations; not linked to pond-water records
+datasets/processed/pond/india_cpcb_bihar_surface_water_2021_2025.csv,pond,observed,Central Pollution Control Board via National Water Data Portal,Monitoring stations in Bihar,2021-2025,0,Surface-water samples; not pond-specific measurements
+datasets/processed/farming/india_inland_fish_production_2018_2023.csv,farming,observed,data.gov.in Rajya Sabha dataset,State/UT,2018-19 to 2022-23,0,Aggregate inland fish production in lakh tonnes; not farm-level pond yield

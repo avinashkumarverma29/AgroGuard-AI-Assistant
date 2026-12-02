@@ -1,0 +1,4 @@
+source_label,farm_id,pond_id,date,season,nitrogen,phosphorus,potassium,soil_ph,soil_ec,organic_carbon,water_ph,dissolved_oxygen,temperature,turbidity,nitrate,phosphate,ammonia,fertilizer_type,fertilizer_quantity,chemical_usage,rainfall,fish_density,water_chestnut_coverage,pond_depth,fish_yield,chestnut_yield
+Demonstration,DEMO-FARM-001,DEMO-POND-001,2026-01-15,Kharif,48,32,28,6.8,0.45,0.9,7.2,6.4,25,12,18,8,0.12,UREA-DATA-TEST,100,1.2,820,4.5,35,1.8,3200,1800
+Demonstration,DEMO-FARM-002,DEMO-POND-002,2026-02-15,Rabi,42,29,31,7.1,0.38,1.1,7.5,5.8,24,18,22,11,0.18,COMPOUND-DATA-TEST,140,0.8,710,5.0,20,2.0,3500,1500
+Demonstration,DEMO-FARM-003,DEMO-POND-003,2026-03-15,Zaid,36,25,26,5.7,1.4,0.7,8.8,4.2,29,64,62,26,0.75,UREA-DATA-TEST,260,2.4,480,6.2,55,1.5,2800,2200
