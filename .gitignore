@@ -1,4 +1,11 @@
 .venv/
+venv/
 __pycache__/
 *.pyc
 .streamlit/secrets.toml
+data/agroguard.db
+.cursor/settings.json
+assets/main.pdf
+reports/**
+!reports/**/
+!reports/**/.gitkeep
